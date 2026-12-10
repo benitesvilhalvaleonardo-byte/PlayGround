@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#101513">
+  <title>ÚLTIMO SINAL — Sobrevivência urbana</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game-shell" id="gameShell">
+    <canvas id="game" aria-label="Jogo de sobrevivência zumbi"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Último Sinal">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>ÚLTIMO SINAL</strong><small>SETOR 07 · QUARENTENA</small></span>
+      </a>
+      <div class="top-center"><span class="live-dot"></span><span id="statusText">SINAL INSTÁVEL</span><i></i><span id="clock">00:00</span></div>
+      <button class="icon-button" id="pauseButton" aria-label="Pausar jogo" title="Pausar (Esc)"><span class="pause-glyph">Ⅱ</span></button>
+    </header>
+
+    <section class="hud-left" aria-label="Status do jogador">
+      <div class="panel health-panel">
+        <div class="panel-label"><span>INTEGRIDADE</span><strong id="healthValue">100</strong></div>
+        <div class="meter"><div class="meter-fill health-fill" id="healthFill"></div></div>
+        <div class="panel-foot"><span>ESTADO FÍSICO</span><span id="healthState">ESTÁVEL</span></div>
+      </div>
+      <div class="panel stamina-panel">
+        <div class="panel-label"><span>FÔLEGO</span><strong id="staminaValue">100</strong></div>
+        <div class="meter stamina-meter"><div class="meter-fill stamina-fill" id="staminaFill"></div></div>
+      </div>
+    </section>
+
+    <section class="hud-right" aria-label="Pontuação e munição">
+      <div class="score-block"><span class="eyebrow">PONTUAÇÃO</span><strong id="scoreValue">000000</strong><span class="best-score">RECORDE <b id="bestValue">000000</b></span></div>
+      <div class="wave-card"><span class="eyebrow">AMEAÇA ATUAL</span><div class="wave-main"><span class="wave-number" id="waveValue">01</span><span class="wave-caption">ONDA</span><span class="wave-divider"></span><span class="enemy-count"><b id="enemyValue">0</b><small>HOSTIS</small></span></div><div class="wave-progress"><span id="waveProgress"></span></div></div>
+      <div class="ammo-card"><div class="ammo-icon">▥</div><div><span class="eyebrow">MUNIÇÃO</span><div class="ammo-count"><strong id="ammoValue">30</strong><span>/</span><span id="reserveValue">150</span><kbd>R</kbd></div></div></div>
+    </section>
+
+    <div class="objective"><span class="objective-pin">✳</span><span id="objectiveText">SOBREVIVA. NÃO DEIXE ELES CHEGAREM.</span></div>
+    <div class="kill-feed" id="killFeed" aria-live="polite"></div>
+
+    <div class="controls-hint" id="desktopHint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>MOVER</span><i></i><kbd>SHIFT</kbd><span>CORRER</span><i></i><span class="mouse-icon">⌖</span><span>MIRAR</span><i></i><span class="mouse-icon">◉</span><span>ATIRAR</span></div>
+
+    <div class="mobile-controls" id="mobileControls">
+      <div class="joystick" id="joystick"><div class="joystick-ring"></div><div class="joystick-knob" id="joystickKnob"></div><span>MOVER</span></div>
+      <div class="mobile-actions"><button id="sprintTouch" class="touch-action sprint-touch"><span>↗</span><small>CORRER</small></button><button id="fireTouch" class="touch-action fire-touch"><span>✦</span><small>ATIRAR</small></button></div>
+    </div>
+
+    <div class="overlay" id="startOverlay">
+      <div class="overlay-grid"></div>
+      <div class="intro-card">
+        <div class="intro-kicker"><span class="live-dot"></span> TRANSMISSÃO DE EMERGÊNCIA <span>·</span> 23:47</div>
+        <div class="title-lockup"><span class="title-line">A CIDADE</span><span class="title-line title-second">CAIU<span class="title-period">.</span></span></div>
+        <p class="intro-copy">O resgate não vem. Aguente o máximo que puder —<br class="desktop-break"> cada noite traz uma horda mais rápida e implacável.</p>
+        <button class="primary-button" id="startButton"><span>INICIAR SOBREVIVÊNCIA</span><span class="button-arrow">↗</span></button>
+        <div class="intro-meta"><span><b>01</b> SOBREVIVENTE</span><i></i><span><b>∞</b> ONDAS</span><i></i><span>SEM ROTA DE FUGA</span></div>
+      </div>
+      <div class="briefing"><span class="briefing-icon">!</span><p><strong>AVISO DE CONTENÇÃO</strong><br>Movimente-se, conserve munição e procure suprimentos nas ruas.</p></div>
+      <div class="overlay-footer"><span>ARQUIVO DE CAMPO 07-B</span><span>LAT 40°42'51&quot;N &nbsp; LONG 74°00'21&quot;W</span></div>
+    </div>
+
+    <div class="overlay hidden" id="pauseOverlay">
+      <div class="overlay-grid"></div><div class="modal-card"><span class="modal-kicker">PAUSA TÁTICA · SETOR 07</span><h2>Respire.<br><em>Por enquanto.</em></h2><p>A cidade continua lá fora.</p><button class="primary-button" id="resumeButton"><span>VOLTAR AO JOGO</span><span class="button-arrow">↗</span></button><button class="text-button" id="restartPause">RECOMEÇAR MISSÃO</button></div>
+    </div>
+
+    <div class="overlay hidden" id="gameOverOverlay">
+      <div class="overlay-grid"></div><div class="modal-card gameover-card"><span class="modal-kicker danger-kicker">SINAL PERDIDO · SOBREVIVENTE CAÍDO</span><h2>Fim de<br><em>transmissão.</em></h2><div class="run-stats"><div><span>TEMPO SOBREVIVIDO</span><strong id="finalTime">00:00</strong></div><div><span>AMEAÇAS ELIMINADAS</span><strong id="finalKills">0</strong></div><div><span>PONTUAÇÃO</span><strong id="finalScore">000000</strong></div></div><button class="primary-button" id="retryButton"><span>TENTAR NOVAMENTE</span><span class="button-arrow">↗</span></button></div>
+    </div>
+
+    <div class="pickup-toast" id="pickupToast"></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
